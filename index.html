@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F7FC">
+<meta name="description" content="输入学号和姓名，查看本次数学考试的成绩与错题分析。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231E60D6'/%3E%3Ctext x='16' y='23' font-size='19' fill='white' text-anchor='middle' font-family='sans-serif'%3E%E7%A2%A7%3C/text%3E%3C/svg%3E">
+<title>数学成绩查询 · 六年级1班</title>
+<style>
+:root{
+  --ink:#0F172A; --ink2:#475569; --ink3:#94A3B8;
+  --line:#E2E8F0; --line2:#EEF2F7;
+  --brand:#1E60D6; --brand2:#2F7BF0; --brand-deep:#1442A0;
+  --ok:#059669; --warn:#D97706; --bad:#DC2626;
+  --card:#FFFFFF; --bg:#F4F7FC;
+  --r:18px;
+  --sh:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(30,96,214,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  position:relative; overflow-x:hidden;
+}
+body::before,body::after{
+  content:""; position:fixed; border-radius:50%; pointer-events:none; z-index:0;
+  filter:blur(60px); opacity:.55;
+}
+body::before{width:340px;height:340px;top:-140px;right:-120px;background:radial-gradient(circle,#BFD7FF,transparent 70%)}
+body::after{width:300px;height:300px;bottom:-120px;left:-110px;background:radial-gradient(circle,#C9EFE4,transparent 70%)}
+
+.wrap{
+  position:relative;z-index:1;max-width:500px;margin:0 auto;
+  padding:28px 18px 34px;
+  min-height:100vh; min-height:100dvh;
+  display:flex; flex-direction:column;
+}
+
+/* ---------- 头部 ---------- */
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding:0 2px}
+.hd-mark{
+  width:44px;height:44px;flex:0 0 44px;border-radius:13px;
+  background:linear-gradient(150deg,var(--brand2),var(--brand-deep));
+  color:#fff;font-size:20px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 16px -6px rgba(30,96,214,.6);
+  letter-spacing:.5px;
+}
+.hd-txt h1{margin:0;font-size:19px;font-weight:650;letter-spacing:-.2px}
+.hd-txt p{margin:1px 0 0;font-size:12.5px;color:var(--ink3);letter-spacing:.2px}
+
+/* ---------- 卡片 ---------- */
+.card{
+  background:var(--card);border:1px solid var(--line2);border-radius:var(--r);
+  box-shadow:var(--sh);
+}
+
+/* ---------- 考试条 ---------- */
+.exam{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:13px 16px;border-bottom:1px solid var(--line2);
+  background:linear-gradient(180deg,#F8FBFF,#fff);
+  border-radius:var(--r) var(--r) 0 0;
+}
+.exam-tag{
+  font-size:11px;color:var(--brand);background:#E8F0FE;
+  padding:2px 7px;border-radius:6px;font-weight:600;letter-spacing:.3px;
+}
+.exam-name{font-size:13.5px;font-weight:600;color:var(--ink)}
+.exam-full{margin-left:auto;font-size:11.5px;color:var(--ink3)}
+
+/* ---------- 表单 ---------- */
+.form{padding:18px 16px 16px}
+.field{display:block;margin-bottom:13px}
+.field-label{
+  display:block;font-size:12.5px;font-weight:600;color:var(--ink2);
+  margin-bottom:6px;letter-spacing:.3px;
+}
+.field input{
+  width:100%;height:50px;padding:0 15px;
+  border:1.5px solid var(--line);border-radius:13px;
+  font-size:17px;color:var(--ink);background:#FBFDFF;
+  font-family:inherit;
+  transition:border-color .18s,background .18s,box-shadow .18s;
+  outline:none;
+}
+.field input::placeholder{color:#B6C2D2;font-size:15px;font-weight:400}
+.field input:focus{
+  border-color:var(--brand);background:#fff;
+  box-shadow:0 0 0 4px rgba(30,96,214,.09);
+}
+#xh{letter-spacing:1.5px;font-weight:600;text-transform:uppercase}
+
+.btn{
+  width:100%;height:52px;margin-top:6px;
+  border:0;border-radius:14px;cursor:pointer;
+  background:linear-gradient(160deg,var(--brand2),var(--brand));
+  color:#fff;font-size:16.5px;font-weight:650;font-family:inherit;
+  letter-spacing:.5px;
+  box-shadow:0 10px 22px -10px rgba(30,96,214,.75);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .12s,box-shadow .2s,opacity .2s;
+}
+.btn:active{transform:scale(.985);box-shadow:0 4px 12px -8px rgba(30,96,214,.8)}
+.btn[disabled]{opacity:.72;cursor:default}
+.btn-spin{
+  width:15px;height:15px;border-radius:50%;display:none;
+  border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+  animation:spin .7s linear infinite;
+}
+.btn.loading .btn-spin{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.hint{
+  margin:12px 0 0;font-size:11.5px;color:var(--ink3);
+  line-height:1.55;text-align:center;
+}
+
+/* ---------- 结果区 ---------- */
+.result{margin-top:16px}
+.result>*{animation:rise .34s cubic-bezier(.22,.9,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* 分数英雄区 */
+.hero{
+  padding:24px 20px 20px;text-align:center;
+  background:linear-gradient(165deg,#1B57C4,#1E60D6 45%,#2F7BF0);
+  border-radius:var(--r) var(--r) 0 0;color:#fff;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;width:200px;height:200px;border-radius:50%;
+  top:-110px;right:-60px;background:rgba(255,255,255,.09);
+}
+.hero-who{
+  font-size:13px;opacity:.86;letter-spacing:.4px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.hero-who b{font-weight:600;opacity:1}
+.hero-num{
+  font-size:64px;font-weight:750;line-height:1.05;letter-spacing:-2.5px;
+  margin:6px 0 2px;font-variant-numeric:tabular-nums;
+  text-shadow:0 4px 18px rgba(0,0,0,.16);
+}
+.hero-num i{
+  font-style:normal;font-size:17px;font-weight:500;opacity:.7;
+  letter-spacing:0;margin-left:4px;
+}
+.hero-badge{
+  display:inline-block;margin-top:6px;
+  padding:4px 13px;border-radius:20px;
+  background:rgba(255,255,255,.19);
+  border:1px solid rgba(255,255,255,.28);
+  font-size:12.5px;font-weight:650;letter-spacing:1px;
+  backdrop-filter:blur(4px);
+}
+
+/* 分项 */
+.parts{padding:16px 18px 4px}
+.part{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.part-n{width:60px;flex:0 0 60px;font-size:13px;color:var(--ink2);font-weight:500}
+.part-t{
+  flex:1;height:7px;border-radius:5px;background:#EDF1F7;overflow:hidden;
+}
+.part-b{
+  height:100%;border-radius:5px;width:0;
+  background:linear-gradient(90deg,var(--brand2),#4F94F5);
+  transition:width .6s cubic-bezier(.22,.9,.3,1);
+}
+.part.low .part-b{background:linear-gradient(90deg,#F0A03C,#F5C06E)}
+.part.dim .part-b{background:linear-gradient(90deg,#9FB2C9,#C4D1E0)}
+.part-s{
+  width:58px;flex:0 0 58px;text-align:right;
+  font-size:13px;font-weight:650;color:var(--ink);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.part-s i{
+  font-style:normal;font-size:11px;color:#A9B6C7;font-weight:500;
+  margin-left:2px;
+}
+.part.full .part-s{color:var(--ok)}
+.part.full .part-b{background:linear-gradient(90deg,#0BA46B,#22C58B)}
+
+/* 错题与寄语 */
+.box{padding:0 18px 18px}
+.divider{height:1px;background:var(--line2);margin:2px 0 14px}
+.wrong-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:11px}
+.wrong-k{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:12.5px;font-weight:650;color:var(--warn);
+  background:#FEF6E7;border:1px solid #FBE6C0;
+  padding:4px 10px;border-radius:8px;
+}
+.chip{
+  font-size:12px;color:var(--ink2);background:#F2F5FA;
+  border:1px solid var(--line2);
+  padding:3px 9px;border-radius:7px;
+}
+.note{
+  font-size:13.5px;color:var(--ink2);line-height:1.72;
+  background:#F8FAFD;border-left:3px solid #C9DAF5;
+  border-radius:0 10px 10px 0;padding:11px 13px;
+}
+.note b{display:block;font-size:11.5px;color:var(--ink3);font-weight:600;
+  letter-spacing:.4px;margin-bottom:4px}
+
+.link-btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  height:46px;margin-top:13px;text-decoration:none;
+  border-radius:12px;font-size:14.5px;font-weight:600;
+  color:var(--brand);background:#EBF2FE;border:1px solid #D3E2FB;
+}
+.link-btn:active{background:#DFEAFD}
+
+/* 状态卡 */
+.state{padding:34px 24px 30px;text-align:center}
+.state-ico{
+  width:56px;height:56px;margin:0 auto 14px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;line-height:1;
+}
+.state h2{margin:0 0 8px;font-size:17.5px;font-weight:650;letter-spacing:-.2px}
+.state p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.7}
+.state-who{
+  display:inline-block;margin-top:16px;
+  font-size:12.5px;color:var(--ink2);background:#F2F5FA;
+  padding:5px 14px;border-radius:8px;font-weight:500;
+}
+.i-wait{background:#FFF4E0;color:#E08A00}
+.i-warn{background:#FEF0F0;color:#D93A3A}
+.i-info{background:#EAF1FE;color:#2C6BDC}
+
+/* 使用引导 */
+.guide{margin-top:26px;padding:0 6px}
+.guide-t{
+  margin:0 0 12px;font-size:12px;font-weight:650;color:var(--ink3);
+  letter-spacing:1.5px;
+}
+.guide ol{margin:0;padding:0;list-style:none;counter-reset:g}
+.guide li{
+  counter-increment:g;position:relative;
+  padding-left:30px;margin-bottom:11px;
+  font-size:13px;color:var(--ink2);line-height:1.6;
+}
+.guide li::before{
+  content:counter(g);
+  position:absolute;left:0;top:1px;
+  width:20px;height:20px;border-radius:50%;
+  background:#E9F0FB;color:var(--brand);
+  font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+body.searched .guide{display:none}
+
+/* 底部 */
+.ft{margin-top:auto;padding-top:30px;text-align:center}
+.ft p{margin:0;font-size:11.5px;color:var(--ink3);line-height:1.9}
+.ft .ft-soft{opacity:.72}
+
+.again{
+  display:block;margin:14px auto 0;background:none;border:0;
+  font-size:12.5px;color:var(--ink3);font-family:inherit;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <div class="hd-mark">碧</div>
+    <div class="hd-txt">
+      <h1>数学成绩查询</h1>
+      <p id="subTitle">黟县碧山小学 · 六年级 1 班</p>
+    </div>
+  </header>
+
+  <section class="card" id="queryCard">
+    <div class="exam">
+      <span class="exam-tag">本次考试</span>
+      <span class="exam-name" id="examName">六年级上册数学期末试卷</span>
+      <span class="exam-full" id="examFull">满分 100</span>
+    </div>
+    <div class="form">
+      <label class="field">
+        <span class="field-label">学号</span>
+        <input id="xh" type="text" inputmode="text" autocomplete="off"
+               autocapitalize="characters" autocorrect="off" spellcheck="false"
+               placeholder="例如 L001" maxlength="14">
+      </label>
+      <label class="field">
+        <span class="field-label">姓名</span>
+        <input id="xm" type="text" autocomplete="off"
+               placeholder="请输入你的姓名" maxlength="12">
+      </label>
+      <button class="btn" id="go">
+        <span class="btn-spin"></span><span class="btn-txt">查询我的成绩</span>
+      </button>
+      <p class="hint">学号、姓名要和名册上完全一致</p>
+    </div>
+  </section>
+
+  <section class="result" id="result" aria-live="polite" hidden></section>
+
+  <div class="guide" id="guide">
+    <p class="guide-t">怎么查</p>
+    <ol>
+      <li>在班级名册上找到自己的学号（L 开头）</li>
+      <li>把学号和姓名填进上面两个框</li>
+      <li>点「查询」，就能看到成绩与错题分析</li>
+    </ol>
+  </div>
+
+  <footer class="ft">
+    <p>成绩与错题分析由老师批阅后发布</p>
+    <p class="ft-soft">本页不保存任何查询记录</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ==== 加密数据（AES-256-GCM，学号+姓名双因子派生密钥） ==== */
+var VAULT = {"meta":{"school":"黟县碧山小学","klass":"六年级 1 班","exam":"六年级上册数学期末试卷","full":100,"parts":[{"n":"填空","f":20},{"n":"判断","f":5},{"n":"选择","f":10},{"n":"计算","f":28},{"n":"操作","f":7},{"n":"解决问题","f":30}],"updated":"2026-12-02"},"salt":"V2wOwUp2gGrfN1P3K4N4gA==","iter":150000,"slots":[{"iv":"2u5x88EeGryjI9EK","ct":"VAGmJKUT/Xk24RzXoaFCh0kA+4lUXNDXpotcx68Nzm1793/hDLmL1DsrLxkdnGr94Dte0Cg1f2JOyT3OqSDtHHIv3gaXJNmbNSe5ifFzEWpCew=="},{"iv":"oSEDWOxEhBp8Q0v1","ct":"ndnrgmKJsXqIGYn7+T3NhGCTZXihzZJNv8RfNvrFv3tes+5GQ8wVQ4JDw/S0ZVYrfOfIwiOFez8vwMoY2859lEaOG1CyFYf0F3tNo53Af9Ma9A=="},{"iv":"AekT7Bb6ge8t4wzq","ct":"yLNsrDdOB00Zs1f3aEdAjpxTOccW5rBpBdrkieH86/XMTE83kLiNA4emxhQUP3jETKN+RDVyf3bwX8hmB4IMvTGfcKLo3OlRG1fFdy/0oqayrg=="},{"iv":"tmnShc/l5nW6Qa6l","ct":"X6aO8b8gwkOFAouDe93ow2hEO983ejwxufN8GHHidn+mdZcUO7bBzvOxNrt8y8ClPE6LcHNlgLqjqNa3T6rmj1umGhj4skhI5sqD7k39tvk57g=="},{"iv":"dQJz8c4et/7tgtZX","ct":"V2DPAAya0CdP3GHgiUB1uzmdXjpHoGZroPLY7rCoE4dtAUH9wz8nXw0Durc6qBITwmM1ZgeFbOxZGf37eNxnUWScpsfRHCY8RDQRhoa3H0HSIg=="},{"iv":"VmgCjl09kffrq3hP","ct":"/vu4PHJRhWEV4FTzsI+E4zuyW2inJKPHvvlSuNxigQI3kP3CbVXfG7rj0aMkzYQSlFyR5VgZariqH/56Wrf5Kc2md+a0Eqnv6jRch6aWouE19Q=="},{"iv":"diBvlPSm8ftrp2wq","ct":"1UoakhX9PrFfupMiCC8WeJY9xulPlwWIQ0SNcEfNZW/HILmhOlHC/covD1m0xHWSTcC6ao4dALW+kmqnZVGxqn8VArnIqZ7NvSOwG/fDHiB4xw=="},{"iv":"yblbgj+qoEO1ud8d","ct":"SrVZyCqNE3y2JI6SCEzw04OZvTUHXKGgemI7j66qBA8/iyYTF1F9sY39De6XNfw1N3naiYlNabFtqdfBgDIcEC9KxhJtFTDd5Sw7+dCkwGzb5w=="},{"iv":"2WpDQVdo5hp4Sagl","ct":"WKozaP7BSpivaMHumGGakz++N9hLF8EErV6kjnBKuMnBUT3ZYecmIk9duY6h+hX0V/MdYSmvdeN1gRw6eXBwJymCQHCLSthzfcj4a54JGpe7JA=="},{"iv":"LwCxk5BaoLl5sXDa","ct":"TDkd7lJbgBQChhiyvpUXHc4oIibRIsf2866R+s509e+d5KQf4UUOMDKSSJPf5P885R9S9SJFUyRUO50tzmV/qjqaL5H1A/IIUktdyXSjVg=="},{"iv":"oyBLM6nvIsY7AXlt","ct":"dfRmAKq5IGlE5yjoE8kUfjAhSk/3gbJEMCkgxqApznZOq4UL28iG6ZzsI8XClyRvg9qMCUIbHlJt0sIaRHYovcA0QrCPJXUT58Pua64L8NemDQ=="},{"iv":"7VTjgk3Nfz5s9M89","ct":"jTSCgUPy9Ezx+58cyn3Qmpecw8YDj7Uj/ZG5RQD7qgn4rhh33i3gbSUg494KSwL6WQHKL/QUYOfJSO++x82x61caQh9aLBp0nYiNRffP9RS4LUo3yg=="},{"iv":"hdbjg67hkHRStDn2","ct":"kYCp/PVT/MV0nK2s/w3/hpSs7RVEaVuZNPDmsjQfK0WuCTvWA9fo3BssKZy/UIzxLsn/5EZSPCl97MV1xTmhhxADfQG3NF5dpbwIAcUOWrYMDA=="},{"iv":"ijDTawzvMAft4H1A","ct":"YVSlEGKYJchlxX6tdpGLXYDv2XnzCOj4fypKJCo2d+U/NH6+ffcGBIYL5iUc8ZQ34Cu0B2i+9TT0l+21QTEd1INVOQs+If4KEx64NmhCryCw/w=="},{"iv":"BKtP3BKe6uJSwSmf","ct":"EXMd2JStCIy9fSzqFY+jW+u+5RPGAVTao+AJXpbefRO3vwJ/fZkGr3Jw1/PLB+2bTAumVNntkjgbVcJQ1Jxpar/ucmknyfQgNZB/8Ixx648Yeg=="},{"iv":"pU9E/l0b4QZvP8e9","ct":"HISm+znlMmuxKsp7AqHqrsjOUS9dB0Ou4QH2uEOdWkVIyNODP7Thd6S6+eqq8L7UVfG8m8SdUANNkrYcy6exT83BJPFwb8ZOsthsvqc0LnF4Nw=="},{"iv":"wlKNh7mBEmjG3dVS","ct":"kE/ipV3+TXYSzUQtAW+rY2ZdnuVS/SNAN0TrjS4zhhetHxpl9szvVVziXGGxw5UlRz/Bm79qB7hsYfel6HrtPy/TqMpT+rYyAgzbqaziRM1h1A=="},{"iv":"m00tvjIGsK1uuKli","ct":"hOQL58m9GCqpVUbFilz+HLx/u/b4t1yIOMP2K+aov2tA2SxDaa0G2QNLzmIQb3a7XHEz1tIRVZvzGKZK5VYG6kON9My2iGn77PnZFv/Mhsa0ng=="},{"iv":"9cOFDIhPQ8BEIKBl","ct":"eXlYni3WtM6RYVY/Qk3ebdaongI8pBIcQEMqW1kMFmCwzsjZGQkfWCweeb5+Cqwr4U/GuCHQsxbHm2JL3P4Hkv+aPNNvaFLyDIArcA0AAg=="},{"iv":"3s18t1YS0cmgcjig","ct":"kMwDCHiH8B95Zp4D23G9ldxBY1QqFZrefBmcU3574RzXUIwgx+Ak4rUTKLr1r7P0ArI2RFjbJV2mytLeu6sSpXHX2qD6B/U7heZaVkWmRu98XTrXXw=="},{"iv":"Mhum8WV8pbMAdmSn","ct":"kqzmeOQB5duMUxflHJsiOXP8QfKJUFxE0snqYkznPb7YmmUgRf9px0gJyZXJhvyNy90l0Cp7hbff0JQtB6kMh4X7u16NTdqzwC8192DcYch74A=="},{"iv":"wt0Bscfe9aHokRdK","ct":"BpWFAqfmqGwosm9T1jUHzwdEzX8SyOQTOTEkiEgqar43f8LyHVFFJuZm8S+fimhjQnieQ3bAjb2WzlAYtFh704hlVVttqzcwWnD81rjscziV4Q=="},{"iv":"Iyg+vzyCld/n48y2","ct":"1idP+lWc3YBLcOCgpPNw053cGv1rcxhYUfrkOH5r9X1HXxhhGXokXEVfN5T8R/v3LAbfOZsnY95yXARLX/QvbSGX0y+yCn/VVI8ZUyXmH/zxOQ=="},{"iv":"JiP0ZYYqC0d6zWF3","ct":"wr9Fjr1nPF/NZpA5NP40itYGd0JNtyxt+X6kiWPRdZtLxQYHnIUif1ldF8hwC1gDgsvXwC+A5fwWXwKL26Zapz0IGTiexb9/LQVr+2bltKxBKg=="},{"iv":"mdJMsiRPJBzGKKMO","ct":"FMySQiFXhwS2FTLH0EBFoItC0yF92LgACSNsVajaZXbFSOZGT1wEGfAbd8w3YgZsjiGkebkANJo5Mhwc7snAzYj/2NUb/NHUJQL+Dr0+yg=="},{"iv":"qm83+aKQmvWbxFBY","ct":"7OtAGCluykLudFIW1bdj1wfK/JyxORooZhANWgtZ+W5SPUX+958n1nyulVGK/ZISuIb67/6TNiBxDb1FhDocdw3s47foyhRyQp2KZJRz4r57Rw=="},{"iv":"WKZP5/vOOeLNvS7m","ct":"fVo4CvVpLInfhuzoDDHX90SObhyq12a+G8NoWEV51nfhjUY/8i3+DHHFP3s0OTo9MXKwSGDJ1VWHbVHt0rNydgXhsj0/YyeBAG6v915o9w=="},{"iv":"HewBIoFz6bMR13CL","ct":"vn5hdhm5ftgBrzUtz3pKP7zzXBS+lVV8MHgXvvpxjwCTfPiEl9KcTgTiWNdb/DJF+Mtk8QPO5tKel4Lx700xxw909CZBBYVbNgAURDIUpGOZgQ=="},{"iv":"f7VfSZY9J6oGTY9E","ct":"OcHLruV14lExphOjRtICDsSw7oWXE9jm26VWegS8nGwT/VtrHUsbtAD7ZQ5GJnnYLxkpdZGQv+r/2lZnKYHBIFATRHS4x8NsmSCTnhNdct1qGA=="},{"iv":"oHxg1r0MJI82V+0w","ct":"H72HGynYaEcGyycAjhQ0f06h4FU22VYvAB8N1VHLy4SOZt3vLXVbyCSgE+CIgnFPa+0jevxdi8vQEHUTxq2ApX89/7dQd0W7isErg+eFzzRZHg=="},{"iv":"R7mPkOJuGb88a8hH","ct":"aXrIdcq9db1jzpxHqYBgBz393ZJPF7DqIvOg67fC3YeigmweQS1QRDP/AyJFYIlyVr4kxlT9QyvURt+ZXKPhncZu9zLWrTt5gKlypWbTmQ=="},{"iv":"7X+AJV3wWibc/c3W","ct":"kMwFy5hlk8OGcvcBOqJOe3GwOM7F96dT0fxcL8mhbNHWjR5zSwyBb8EgW7WFCZSHxB/lF9zEXwIC59u/nVc3IfyDXBxF2OKQHTynV4WzaW3VCw=="},{"iv":"bJEzXffokWrSI4oo","ct":"1Q+TZf5ImobhM5z6apNCfbfOichvuix5F6fzE7NoE0NIrA68pwLl6/GzLLfDD5pTuDaFZ+birks4dv4IPcO6y4pONDHIoq/QDS0TZiIpYEPQrA=="},{"iv":"JOUXqWo6iFkAC1vA","ct":"uCj/ImJZE36UaCAaVtgZhqUCIXZS8lsWQ7LUG9JVHLcoOFx9SkCpokwlLuIgdl1m5DQ6UVM9zkdx3b9fyyBce+TCRLYGJfIu1XpDBJQSn1LybA=="},{"iv":"XXRHv22FDuddEgsr","ct":"kvCWX+qhv3125Qo4br3ohuozSa7mYqcyiS0wIxNrR3IUuYMAJd4VkB/d9ZZJANTKcpB8u3opNsp3/q1S3Rc0Vy4D91sEvj8jZmM0yASDyQ=="},{"iv":"DDS3wTy4G2QEvFXK","ct":"h5yrlt1Tepnif8IxePznQD9LG1XsblBrVFItUTHfAHivDYpW0WvLQbyaQURbTjVsDQgvHZsTDkN7FuniE0fDZyb2hgDo4E+YHmrgrwAqOoX2ig=="},{"iv":"lSNn2QLlnRn1RxJe","ct":"QZAyhrEaBDplS460v1Yc3s2p4kGH9GrtfsALOC9gA2rWocjXD5VT2gklx1fXoszTyQ80J9R1xDEwEx4d6J7vCs7+OiewszybTIFkrn0p/xJlgQ=="},{"iv":"70PnMB9gds3nsc4j","ct":"plETCeG0ytRvmmPfiYjmkzWDR//YboxmWHgJdu5wvlW49znOYzyjcMzH123sw2AqTkxJvQW8GxATybl3DyTAxPmm1VCUIUvOgOTOqTtOj7ZRMA=="},{"iv":"CYsbeBqpLXxPLda/","ct":"cN+zolmJXKkVmTcE9eOuoJX//MJpLQfIL4Rou+ipRzaUXvMu4AXMOnnAYVpyD6CZ+b76W22id/clTqo9//ZNwP7oIUIAG0rWPAVQyYRxuMp6bUGCW+p4PxQaKwpbZ5w05RFW4/vDyjwnp2wn62RO/Nfsjns6ccGPDNKkDDu8AZdhkC4IiDhDx5Kn74h/UIVqEb1p4QpfI0t+kvOjH3le5AS0KXiykn14H7TDMXce9kmShYxFi5hbnhcOtknkDjamZWlQVrHBAqKUA1B1yRW35a4ZHg6gSBCZHDjZf8LQNhatOMGYvhybyQ0mS0+wTTjhepI+pR5SOCmpqWQSx9LwpJxxA10oI4KGIt45DNKjJNSKEVs0a/FZHnQH8WzobzMdgtU0WG6EADFHWTEPTSAbkhP/tCxSig5jgSJmhCIz96zWmfUTwP7WPz7KqWIPBaYdsuAS7yMHWP3tdVNluhDm3VpYHUhG2J9QPqCclgKw05LpnQwc03KjwzOaGCarggcVSOAM76gcKUmFHP6Fwx8YXR8nVUP3QATane5Qhpm8TJ32jgqAvnfNhgcm5Irc79iZlA=="},{"iv":"KeiRo3J9JhU4Ot8l","ct":"kX6Hrhgu/4E6XDNUPqTRrNrFyUEmPCyMN2J6IjqgJu1S/Oq2rOBBOHsQvJjP1XU8XXFcZPIBZAv1kO3wDZkkxB+O8lKCa3iJof+aG3cJo7FUMg=="},{"iv":"hvqD81j58Hki7aN7","ct":"Prd6ToAsg8pFTzRcxg/R1skzLiYK1AvM+jjL2zeQ4h3G/bBaNsyEf67o7koLQQslqmv+8LgfNl6JpwmMhkGjt+hTNhJ5YaXLMj6+Ai+YBdFFfw=="},{"iv":"225FRYbClIdmSxkx","ct":"vT8QIcPmskyAGNawafU2oXarSNKSma9Uq2q2ZQdIvqdrS0j0hq92Pno/rZtnhZPAtCYBBEQApkjmWnLNbfzufmsc87N+eLhv9wyqim04kDQQdf9Hdvv52xxUWjyTLb5+JVGQp+jb6u7XD2+Zuk391wK5ExcT+jsNsrW+2Y5RAJO9jzEVTT4Cs5+Ct7m2xW/BHyeJSdASmeei3T+Q39QHdzkIujvGVJ3/MdGyYP7YQ8gkqgzz6CHs/cJanSZLBqLyCjaB6NjjQbmwj3k3rjq7QqqWZcBmAmC1tUrjnRGrf7x7+/RoJxmPyW13+VMVVPDU0Ev6cOCPsbGwnyHOS0fTFOUccwWb0F+lm2IYM/LZChzb4P6JlzkeIPGtYtEJPUiKQHqjqRL8J+YUGm/LNzqjsyA/u6W4wIguI4fLBnQ+OOFBEqhosKc+ufX3mEAZeoUJEOaqpZl9yqlNwT0nep8e2TWfq1SMk38FFrVKFU7D3bxLduzZazdpV/z/29v7/2SV364bkECDH6IoH56W9jhz+JnhweN8xfr9xX4N0TORE0x+Oam63YSUOP37c56/Emfw8hn+v31tgmaHlBfEV25ouZ7SjZRcnSaeGZP2Lfxwu662pQaIQIHr82FsB83rlBUtQ0eLkRr1+qm9/yT2z7E2gU9I4dfF3E0693INipfdRB3HQUNL0jRhBgAyoDeuGiDydBhCL9624K8QpSxrQonidbzPILbMt54ijom/RtQlfCZkWVeYZGFmwo+ka4HtnhtbeKyUR3DHhinQ8Z3fJx8ens5u2AtN5LtQUk67"},{"iv":"/Jp8YYEfd5rAkryT","ct":"PmllT+gUQf0FQgA0hMTGkmuzduMa6Vy0GNHHhfmQbjgmhM0Ucsi37PTbfTXRSfnHxC9Yxv00vW5qmLT2pYp5vznZsOyyOkROqEHr1JGVUYdxqA=="},{"iv":"mhquwZ0uq1S2qii4","ct":"6Bb8ch0OjPjcrnjp+ygYxqc0d5JtYf4afElBIc7DGiP60LDNKMILxlmhEwE4nUn7L10Wbd52vIKk/gRRGyO5yYoYLMXuLLntLjke0XSq0d2Aeg=="}]};
+
+var $xh = document.getElementById('xh');
+var $xm = document.getElementById('xm');
+var $go = document.getElementById('go');
+var $res = document.getElementById('result');
+var enc = new TextEncoder(), dec = new TextDecoder();
+
+document.getElementById('examName').textContent = VAULT.meta.exam || '本次考试';
+document.getElementById('examFull').textContent = '满分 ' + VAULT.meta.full;
+document.getElementById('subTitle').textContent = VAULT.meta.school + ' · ' + VAULT.meta.klass;
+
+/* ---------- 工具 ---------- */
+function b64d(s){
+  var bin = atob(s), u = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+function norm(s){
+  return (s || '').replace(/[\s\u3000]/g, '').toUpperCase();
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function hex(buf){
+  return Array.prototype.map.call(new Uint8Array(buf), function(b){
+    return ('0' + b.toString(16)).slice(-2);
+  }).join('');
+}
+
+async function deriveKey(xh, xm){
+  var base = await crypto.subtle.importKey('raw', enc.encode(xh + '|' + xm), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt: b64d(VAULT.salt), iterations: VAULT.iter, hash:'SHA-256' },
+    base, { name:'AES-GCM', length:256 }, false, ['decrypt']
+  );
+}
+
+/* ---------- 渲染 ---------- */
+function gradeOf(t){
+  if (t >= 90) return '优秀';
+  if (t >= 80) return '良好';
+  if (t >= 70) return '合格';
+  return '待提高';
+}
+
+function renderScore(rec){
+  var pct = Math.round(rec.total / rec.full * 100);
+  var parts = (rec.parts || []).map(function(p){
+    var rate = p.f ? p.s / p.f : 0;
+    var cls = rate >= 1 ? 'full' : (rate >= 0.85 ? '' : (rate >= 0.6 ? 'low' : 'dim'));
+    return '<div class="part ' + cls + '">' +
+      '<div class="part-n">' + esc(p.n) + '</div>' +
+      '<div class="part-t"><div class="part-b" data-w="' + (rate * 100).toFixed(1) + '"></div></div>' +
+      '<div class="part-s">' + p.s + '<i>/' + p.f + '</i></div>' +
+    '</div>';
+  }).join('');
+
+  var causes = (rec.causes && rec.causes.length)
+    ? rec.causes.map(function(c){ return '<span class="chip">' + esc(c) + '</span>'; }).join('')
+    : '<span class="chip">无明显集中错因</span>';
+
+  var note = rec.note
+    ? '<div class="note"><b>老师的话</b>' + esc(rec.note) + '</div>'
+    : '';
+
+  var link = rec.report
+    ? '<a class="link-btn" href="' + esc(rec.report) + '" target="_blank" rel="noopener">查看完整错题分析报告 →</a>'
+    : '';
+
+  $res.innerHTML =
+    '<div class="card" style="overflow:hidden">' +
+      '<div class="hero">' +
+        '<div class="hero-who"><b>' + esc(rec.xm) + '</b><span>·</span><span>' + esc(rec.xh) + '</span></div>' +
+        '<div class="hero-num">' + rec.total + '<i>/ ' + rec.full + '</i></div>' +
+        '<div class="hero-badge">' + gradeOf(rec.total) + ' · 得分率 ' + pct + '%</div>' +
+      '</div>' +
+      '<div class="parts">' + parts + '</div>' +
+      '<div class="box">' +
+        '<div class="divider"></div>' +
+        '<div class="wrong-row">' +
+          '<span class="wrong-k">错题 ' + rec.wrong + ' 道</span>' + causes +
+        '</div>' + note + link +
+      '</div>' +
+    '</div>' +
+    '<button class="again" id="again">换一位同学查询</button>';
+
+  requestAnimationFrame(function(){
+    document.querySelectorAll('.part-b').forEach(function(el, i){
+      setTimeout(function(){ el.style.width = el.dataset.w + '%'; }, 60 + i * 55);
+    });
+  });
+
+  document.getElementById('again').onclick = reset;
+}
+
+function renderState(kind, rec){
+  var conf = {
+    reviewing: { ico:'⏳', cls:'i-wait', h:'答卷已收到，正在批阅',
+      p:'老师正在逐题批阅你的答卷，报告发布后回到本页输入学号和姓名即可查看。' },
+    none: { ico:'📄', cls:'i-info', h:'还没有收到你的答卷',
+      p:'如果你已经交了卷，可能是老师尚未登记；如果还没交，请尽快交给老师。' },
+    nomatch: { ico:'🔍', cls:'i-warn', h:'没有查到这个学号与姓名',
+      p:'请核对自己的学号（如 L001）和姓名是否与班级名册一致，注意不要多打空格。' },
+    empty: { ico:'✏️', cls:'i-info', h:'学号和姓名都要填',
+      p:'两个框都填好之后再点查询，缺一个都打不开成绩单。' },
+    broken: { ico:'🔒', cls:'i-info', h:'这个文件要放到网上才能用',
+      p:'浏览器只允许 https 网页做加密解密。请把本页上传到网站空间，用生成的网址打开；直接双击本地文件是不行的。' }
+  }[kind];
+
+  $res.innerHTML =
+    '<div class="card state">' +
+      '<div class="state-ico ' + conf.cls + '">' + conf.ico + '</div>' +
+      '<h2>' + conf.h + '</h2>' +
+      '<p>' + conf.p + '</p>' +
+      (rec ? '<div class="state-who">' + esc(rec.xm) + ' · ' + esc(rec.xh) + ' · ' + esc(rec.bj) + '</div>' : '') +
+    '</div>' +
+    '<button class="again" id="again">重新查询</button>';
+  document.getElementById('again').onclick = reset;
+}
+
+/* ---------- 查询 ---------- */
+async function query(){
+  if (!window.crypto || !window.crypto.subtle) {
+    renderState('broken'); $res.hidden = false; return;
+  }
+
+  var xh = norm($xh.value), xm = norm($xm.value);
+  if (!xh || !xm) {
+    $res.hidden = false;
+    document.body.classList.add('searched');
+    renderState('empty');
+    return;
+  }
+
+  $go.disabled = true; $go.classList.add('loading');
+
+  try {
+    var key = await deriveKey(xh, xm);
+    var rec = null;
+
+    // 逐条试解：只有学号与姓名都对上，密钥才能通过 GCM 校验
+    for (var i = 0; i < VAULT.slots.length; i++) {
+      var slot = VAULT.slots[i];
+      try {
+        var plain = await crypto.subtle.decrypt(
+          { name:'AES-GCM', iv: b64d(slot.iv) }, key, b64d(slot.ct)
+        );
+        var got = JSON.parse(dec.decode(plain));
+        if (norm(got.xh) === xh && norm(got.xm) === xm) { rec = got; break; }
+      } catch (e) { /* 不是这一条，继续 */ }
+    }
+
+    if (!rec) {
+      renderState('nomatch');
+    } else if (rec.state === 'published') {
+      renderScore(rec);
+    } else {
+      renderState(rec.state === 'reviewing' ? 'reviewing' : 'none', rec);
+    }
+  } catch (e) {
+    renderState('nomatch');
+  } finally {
+    $go.disabled = false; $go.classList.remove('loading');
+  }
+  $res.hidden = false;
+  document.body.classList.add('searched');
+  $res.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function reset(){
+  $res.hidden = true; $res.innerHTML = '';
+  document.body.classList.remove('searched');
+  $xh.value = ''; $xm.value = '';
+  window.scrollTo({ top:0, behavior:'smooth' });
+  setTimeout(function(){ $xh.focus(); }, 260);
+}
+
+/* ---------- 输入联动 ---------- */
+$xh.addEventListener('input', function(){
+  var v = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (v !== this.value) this.value = v;
+});
+$xm.addEventListener('input', function(){
+  this.value = this.value.replace(/\s/g, '');
+});
+[$xh, $xm].forEach(function(el){
+  el.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); query(); }
+  });
+});
+$go.addEventListener('click', query);
+
+})();
+</script>
+</body>
+</html>
